@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Libras em Prática",
   "short_name": "Libras",
-  "description": "Aplicativo educativo para praticar o alfabeto manual da Libras.",
+  "description": "Aplicativo educativo para praticar o alfabeto manual e reconhecer sinais cadastrados de Libras.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

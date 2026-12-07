@@ -565,3 +565,62 @@ body{
   .intro{border-radius:20px}
   .card{border-radius:16px}
 }
+
+
+/* ======================================================
+   MÓDULO TRADUTOR EXPERIMENTAL — duas mãos + postura
+====================================================== */
+.translator-card{margin-top:26px;padding:26px;scroll-margin-top:18px}
+.translator-pill{background:#e7efff;color:#35548d;border:1px solid #d3def4}
+.translator-intro{color:#596782;line-height:1.65;margin:0 0 16px;max-width:920px}
+.translator-notice{background:#fff7e8;border:1px solid #f1dfbb;border-left:4px solid #e5ad49;border-radius:10px;padding:12px 15px;color:#6e5428;font-size:.88rem;line-height:1.55;margin-bottom:18px}
+.translator-status-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0 18px;border-bottom:1px solid #e8eaf0;margin-bottom:18px}
+.translator-status-row>span{display:inline-flex;align-items:center;gap:7px;color:#53627b;font-size:.83rem}
+.translator-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9da8bb}
+.translator-grid,.translator-bottom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.translator-pane{min-width:0;border:1px solid #e5e9f1;border-radius:14px;background:rgba(248,250,255,.78);padding:18px}
+.translator-step{display:block;color:#70809e;font-size:.69rem;font-weight:850;letter-spacing:.1em;margin-bottom:12px}
+.translator-pane>label,.translator-threshold label{display:block;color:#344563;font-size:.85rem;font-weight:750;margin-bottom:7px}
+.translator-pane input[type="text"]{width:100%;min-height:44px;border:1px solid #dce2ed;background:#fff;border-radius:9px;padding:10px 12px;color:#263655;font:inherit;outline:none}
+.translator-pane input[type="text"]:focus{border-color:#667fca;box-shadow:0 0 0 3px rgba(102,127,202,.13)}
+.translator-record-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.translator-record-row .primary-btn{min-height:42px}
+.translator-sample-count{font-size:.78rem;color:#64718a;font-weight:700}
+.translator-progress{height:6px;overflow:hidden;background:#e7ebf3;border-radius:20px;margin-top:13px}
+.translator-progress>div{height:100%;width:0;background:linear-gradient(90deg,#627fe1,#45c6a2);border-radius:20px;transition:width .12s linear}
+.translator-help{color:#68758c;font-size:.79rem;line-height:1.55;margin:12px 0 0}
+.translator-hold-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:88px;border:0;border-radius:13px;background:linear-gradient(120deg,#293e75,#4e58a0);color:#fff;font-size:1.08rem;font-weight:850;letter-spacing:-.02em;box-shadow:0 8px 20px rgba(38,57,113,.2);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.translator-hold-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.translator-hold-btn.is-recording{background:linear-gradient(120deg,#d25e58,#e98a66);transform:scale(.99);box-shadow:0 0 0 5px rgba(229,117,102,.15)}
+.translator-threshold{margin-top:15px}
+.translator-threshold label{display:flex;justify-content:space-between;gap:8px}
+.translator-threshold input{width:100%;accent-color:#536fbc}
+.translator-threshold small{display:block;color:#78839a;font-size:.72rem;line-height:1.4;margin-top:3px}
+.translator-bottom-grid{margin-top:16px}
+.translator-subheading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;color:#344563}
+.translator-subheading b{font-size:.95rem}
+.translator-subheading span{font-size:.7rem;color:#7b879d;text-align:right}
+.translator-dictionary{display:grid;gap:8px;max-height:260px;overflow:auto}
+.translator-dictionary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e8ebf1;border-radius:10px;padding:10px 12px}
+.translator-dictionary-details{display:grid;gap:3px;min-width:0}
+.translator-dictionary-details strong{color:#263655;font-size:.87rem}
+.translator-dictionary-details small{color:#7b879d;font-size:.72rem}
+.translator-delete-btn{border:1px solid #efd7d7;color:#a34c50;background:#fffafa;border-radius:7px;padding:6px 9px;font:inherit;font-size:.72rem;font-weight:750;cursor:pointer}
+.translator-empty{font-size:.8rem;color:#7a879e;text-align:center;padding:22px 10px;margin:0}
+.translator-file-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.translator-file-actions .primary-btn,.translator-file-actions .outline-btn{min-height:38px;font-size:.78rem}
+.translator-import-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.translator-phrase{min-height:112px;padding:15px;border-radius:12px;background:#fff;border:1px dashed #cbd5e4;color:#263655;font-size:1.05rem;font-weight:800;line-height:1.8;overflow-wrap:anywhere}
+.translator-message{border-radius:10px;background:#f1f4fa;color:#51617c;border:1px solid #e1e7f1;padding:12px 14px;font-size:.82rem;line-height:1.5;margin:17px 0 0}
+.translator-message[data-state="success"]{background:#edf9f1;border-color:#d2eddb;color:#26714d}
+.translator-message[data-state="warning"]{background:#fff8e9;border-color:#f1e2bf;color:#805f22}
+.translator-message[data-state="error"]{background:#fff0ef;border-color:#f0d2d0;color:#9e4542}
+@media(max-width:760px){
+  .translator-card{padding:18px}
+  .translator-grid,.translator-bottom-grid{grid-template-columns:1fr}
+  .translator-subheading{align-items:flex-start;flex-direction:column;gap:3px}
+  .translator-subheading span{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){
+  .translator-progress>div{transition:none}
+}

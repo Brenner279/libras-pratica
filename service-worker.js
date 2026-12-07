@@ -1,4 +1,4 @@
-const CACHE_VERSION = "libras-pwa-v3";
+const CACHE_VERSION = "libras-pwa-v4";
 const CORE_CACHE = CACHE_VERSION + "-core";
 const RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 
@@ -6,6 +6,7 @@ const CORE_FILES = [
   "./",
   "./index.html",
   "./app.js",
+  "./translator.js",
   "./styles.css",
   "./manifest.webmanifest",
   "./icons/icon.svg",
@@ -36,6 +37,10 @@ const REMOTE_ASSETS = [
   {
     local: "./__mediapipe__/hand_landmarker.task",
     remote: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task"
+  },
+  {
+    local: "./__mediapipe__/pose_landmarker.task",
+    remote: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
   }
 ];
 
