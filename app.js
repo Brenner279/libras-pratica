@@ -1,8 +1,16 @@
+import { isSignTranslatorEnabled, feedSignTranslatorFrame, setSignTranslatorCameraReady, setSignTranslatorPoseState, stopSignTranslator } from "./translator.js";
+
 const VISION_PACKAGE = new URL("./__mediapipe__/vision_bundle.mjs", import.meta.url).href;
 let FilesetResolver = null;
 let HandLandmarker = null;
+let PoseLandmarker = null;
+let visionModuleRef = null;
+let visionRuntime = null;
+let poseLandmarker = null;
+let poseLoading = null;
 
 const MODEL_URL = new URL("./__mediapipe__/hand_landmarker.task", import.meta.url).href;
+const POSE_MODEL_URL = new URL("./__mediapipe__/pose_landmarker.task", import.meta.url).href;
 const WASM_URL = new URL("./__mediapipe__/wasm", import.meta.url).href;
 const STORAGE_KEY = "libras-em-pratica-pose-templates-v1";
 const HOLD_MS = 950;
@@ -336,12 +344,15 @@ async function startCamera() {
     ui.video.srcObject = stream;
     await ui.video.play();
     if (!FilesetResolver || !HandLandmarker) {
-      const visionModule = await import(VISION_PACKAGE);
-      FilesetResolver = visionModule.FilesetResolver;
-      HandLandmarker = visionModule.HandLandmarker;
+      visionModuleRef = await import(VISION_PACKAGE);
+      FilesetResolver = visionModuleRef.FilesetResolver;
+      HandLandmarker = visionModuleRef.HandLandmarker;
+      PoseLandmarker = visionModuleRef.PoseLandmarker;
     }
     if (!FilesetResolver || !HandLandmarker) throw new Error("Não foi possível carregar as classes do MediaPipe Tasks Vision.");
     const vision = await FilesetResolver.forVisionTasks(WASM_URL);
+    visionRuntime = vision;
+    if (visionModuleRef && visionModuleRef.PoseLandmarker) PoseLandmarker = visionModuleRef.PoseLandmarker;
     try {
       landmarker = await HandLandmarker.createFromOptions(vision,{
         baseOptions:{modelAssetPath:MODEL_URL,delegate:"GPU"},
@@ -356,6 +367,7 @@ async function startCamera() {
       });
     }
     const imageResults = await loadImageTemplates();
+    setSignTranslatorCameraReady(true);
     ui.canvas.width = ui.video.videoWidth;
     ui.canvas.height = ui.video.videoHeight;
     ui.video.parentElement.classList.add("active");
@@ -392,6 +404,12 @@ function stopCamera() {
   stream = null;
   if (landmarker) landmarker.close();
   landmarker = null;
+  if (poseLandmarker) poseLandmarker.close();
+  poseLandmarker = null;
+  poseLoading = null;
+  visionRuntime = null;
+  setSignTranslatorCameraReady(false);
+  stopSignTranslator();
   recording = false;
   dynamicWindow = [];
   dynamicMatchStreak = 0;
@@ -616,6 +634,43 @@ function processMatch(now) {
     ui.matchHelp.textContent = "Ajuste a mão até corresponder à referência salva para esta letra.";
   }
 }
+function ensurePoseLandmarker() {
+  if (poseLandmarker || poseLoading || !visionRuntime || !PoseLandmarker) return;
+  const runtime = visionRuntime;
+  setSignTranslatorPoseState("loading");
+  poseLoading = (async () => {
+    let candidate = null;
+    try {
+      try {
+        candidate = await PoseLandmarker.createFromOptions(runtime, {
+          baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: "GPU" },
+          runningMode: "VIDEO", numPoses: 1,
+          minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+      } catch (gpuError) {
+        candidate = await PoseLandmarker.createFromOptions(runtime, {
+          baseOptions: { modelAssetPath: POSE_MODEL_URL },
+          runningMode: "VIDEO", numPoses: 1,
+          minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+      }
+      if (visionRuntime !== runtime) {
+        candidate.close();
+        return;
+      }
+      poseLandmarker = candidate;
+      setSignTranslatorPoseState("ready");
+    } catch (error) {
+      if (candidate) candidate.close();
+      if (visionRuntime === runtime) setSignTranslatorPoseState("error", error && error.message ? error.message : String(error));
+    } finally {
+      if (visionRuntime === runtime) poseLoading = null;
+    }
+  })();
+}
+
 function loop(now) {
   if (!landmarker || !stream) return;
   if (ui.video.currentTime !== lastVideoTime && ui.video.readyState >= 2) {
@@ -635,6 +690,18 @@ function loop(now) {
       const recordingDuration = DYNAMIC.has(current()) ? 2600 : 1500;
       if (recording && now-recordingStarted >= recordingDuration) finishRecording();
       processMatch(now);
+      if (isSignTranslatorEnabled()) {
+        ensurePoseLandmarker();
+        if (poseLandmarker) {
+          const poseResult = poseLandmarker.detectForVideo(ui.video, now);
+          feedSignTranslatorFrame({
+            handLandmarks: result.landmarks || [],
+            handedness: result.handedness || [],
+            poseLandmarks: poseResult.landmarks && poseResult.landmarks[0] ? poseResult.landmarks[0] : null,
+            timestamp: now
+          });
+        }
+      }
     } catch (error) {
       ui.message.textContent = "Falha ao analisar o quadro da câmera: " + error.message;
     }

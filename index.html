@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a35">
-  <meta name="description" content="Aprenda e pratique o alfabeto manual da Libras com referências visuais e acompanhamento por câmera.">
-  <title>Libras em Prática — Alfabeto Manual</title>
+  <meta name="description" content="Pratique o alfabeto manual e cadastre sinais completos de Libras com reconhecimento local por duas mãos e postura corporal.">
+  <title>Libras em Prática — Alfabeto e Tradutor Experimental</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon.svg">
@@ -161,6 +161,76 @@
           <div><b>Como funciona a prática?</b><p>O MediaPipe localiza 21 pontos da mão. Nas letras estáticas, o sistema compara a pose. Nas letras com movimento, você pode cadastrar uma trajetória pela câmera e praticar com reconhecimento temporal automático.</p></div>
         </section>
       </div>
+    </section>
+
+
+    <section class="card translator-card" id="translatorPanel">
+      <div class="section-heading">
+        <div><span class="step-label">05 / MODO TRADUTOR EXPERIMENTAL</span><h2>Cadastre e reconheça sinais completos</h2></div>
+        <span class="mini-pill translator-pill">DUAS MÃOS + CORPO</span>
+      </div>
+      <p class="translator-intro">Crie um dicionário pessoal de sinais. O sistema compara sequências temporais gravadas por você, usando as duas mãos e pontos do corpo normalizados pela distância entre os ombros.</p>
+      <div class="translator-notice">
+        <strong>Importante:</strong> este protótipo reconhece somente os sinais cadastrados no seu dicionário e apresenta glosas (palavras isoladas). Não substitui um intérprete nem traduz livremente conversas em Libras. Expressões faciais e estrutura gramatical ainda não fazem parte desta versão.
+      </div>
+
+      <div class="translator-status-row">
+        <span><i class="translator-status-dot"></i><b id="translatorCameraState">Aguardando câmera</b></span>
+        <span><i class="translator-status-dot"></i><b id="translatorPoseState">Modelo corporal não iniciado</b></span>
+        <button id="translatorEnableBtn" class="outline-btn" type="button" disabled>Ativar modo tradutor</button>
+      </div>
+
+      <div class="translator-grid">
+        <div class="translator-pane">
+          <span class="translator-step">A. CONSTRUIR O DICIONÁRIO</span>
+          <label for="translatorLabel">Palavra ou glosa do sinal</label>
+          <input id="translatorLabel" type="text" maxlength="32" placeholder="Ex.: OI, OBRIGADO, CASA" autocomplete="off">
+          <div class="translator-record-row">
+            <button id="translatorRecordBtn" class="primary-btn" type="button" disabled>＋ Gravar amostra</button>
+            <span id="translatorSampleCount" class="translator-sample-count">0 / 5 amostras</span>
+          </div>
+          <div class="translator-progress"><div id="translatorCaptureProgress"></div></div>
+          <p class="translator-help">Cada gravação captura aproximadamente 1,5 segundo. Repita o mesmo sinal de três a cinco vezes, incluindo pequenas variações naturais de velocidade.</p>
+        </div>
+
+        <div class="translator-pane">
+          <span class="translator-step">B. RECONHECER UM SINAL</span>
+          <p class="translator-help">Toque e segure o botão, execute um sinal completo e solte. A sequência será comparada ao dicionário pelo algoritmo DTW.</p>
+          <button id="translatorHoldBtn" class="translator-hold-btn" type="button" disabled>Segurar para sinalizar</button>
+          <div class="translator-threshold">
+            <label for="translatorThreshold">Limiar de aceitação: <b id="translatorThresholdValue">0.18</b></label>
+            <input id="translatorThreshold" type="range" min="0.06" max="0.40" step="0.01" value="0.18">
+            <small>Valor menor é mais rigoroso. Ajuste após testar suas próprias gravações.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="translator-bottom-grid">
+        <div class="translator-pane">
+          <div class="translator-subheading"><b>Meu dicionário</b><span>Armazenamento local · IndexedDB</span></div>
+          <div id="translatorDictionary" class="translator-dictionary">
+            <p class="translator-empty">Seu dicionário ainda está vazio. Cadastre o primeiro sinal acima.</p>
+          </div>
+          <div class="translator-file-actions">
+            <button id="translatorExportBtn" class="outline-btn" type="button">Exportar JSON</button>
+            <label class="outline-btn translator-import-label" for="translatorImportFile">Importar JSON</label>
+            <input id="translatorImportFile" type="file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+
+        <div class="translator-pane phrase-pane">
+          <div class="translator-subheading"><b>Barra de frase / glosas</b><span>Saída do reconhecimento</span></div>
+          <div id="translatorPhrase" class="translator-phrase" aria-live="polite">Os sinais reconhecidos aparecerão aqui.</div>
+          <div class="translator-file-actions">
+            <button id="translatorSpeakBtn" class="primary-btn" type="button" disabled>🔊 Falar em português</button>
+            <button id="translatorUndoBtn" class="outline-btn" type="button" disabled>Desfazer</button>
+            <button id="translatorClearBtn" class="text-btn" type="button" disabled>Limpar frase</button>
+          </div>
+          <p class="translator-help">A voz usa a síntese de fala do navegador (pt-BR), quando disponível no dispositivo. A ordem das glosas ainda não é convertida para a gramática do português.</p>
+        </div>
+      </div>
+
+      <p id="translatorMessage" class="translator-message" role="status" aria-live="polite">Ative a câmera e o modo tradutor para começar.</p>
     </section>
 
     <footer class="footer">

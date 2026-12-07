@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "app.js"
+      - "translator.js"
       - "styles.css"
       - "manifest.webmanifest"
       - "icons/**"
@@ -48,7 +49,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p www/__mediapipe__/wasm
-          cp index.html app.js styles.css manifest.webmanifest www/
+          cp index.html app.js translator.js styles.css manifest.webmanifest www/
           cp -R icons referencias-libras www/
           curl -fL --retry 3 "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0/vision_bundle.mjs" -o www/__mediapipe__/vision_bundle.mjs
           curl -fL --retry 3 "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0/wasm/vision_wasm_internal.js" -o www/__mediapipe__/wasm/vision_wasm_internal.js
@@ -56,7 +57,9 @@ jobs:
           curl -fL --retry 3 "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0/wasm/vision_wasm_nosimd_internal.js" -o www/__mediapipe__/wasm/vision_wasm_nosimd_internal.js
           curl -fL --retry 3 "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0/wasm/vision_wasm_nosimd_internal.wasm" -o www/__mediapipe__/wasm/vision_wasm_nosimd_internal.wasm
           curl -fL --retry 3 "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task" -o www/__mediapipe__/hand_landmarker.task
+          curl -fL --retry 3 "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" -o www/__mediapipe__/pose_landmarker.task
           test -s www/__mediapipe__/hand_landmarker.task
+          test -s www/__mediapipe__/pose_landmarker.task
           test -s www/__mediapipe__/wasm/vision_wasm_internal.wasm
 
       - name: Criar projeto Android

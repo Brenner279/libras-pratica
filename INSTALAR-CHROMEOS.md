@@ -1,11 +1,11 @@
 # Instalar o Libras em Prática no ChromeOS
 
-O Libras em Prática é distribuído para Chromebook como um PWA (aplicativo web instalável). Não é necessário instalar Linux, APK ou extensão.
+O Libras em Prática é distribuído para Chromebook como um PWA instalável. O modo tradutor experimental também usa o modelo corporal Pose Landmarker, preparado no primeiro carregamento.
 
 ## Primeira instalação (com internet)
 
 1. Abra o Google Chrome no Chromebook.
-2. Acesse https://brenner279.github.io/Mediapipehands/.
+2. Acesse https://brenner279.github.io/libras-pratica/.
 3. Aguarde o carregamento completo da página e a preparação do modo offline. Na primeira visita, o aplicativo baixa e armazena no dispositivo os arquivos do MediaPipe, o modelo de detecção da mão, as imagens e os arquivos da aplicação.
 4. No Chrome, abra o menu ⋮ e escolha **Instalar Libras em Prática** ou **Instalar página como app**. Em algumas versões, aparece um ícone de instalação na barra de endereço.
 5. Confirme a instalação. O aplicativo ficará disponível no inicializador de aplicativos do ChromeOS.
@@ -29,4 +29,4 @@ O Libras em Prática é distribuído para Chromebook como um PWA (aplicativo web
 
 ## Projeto
 
-Código-fonte: https://github.com/Brenner279/Mediapipehands
+Código-fonte: https://github.com/Brenner279/libras-pratica
