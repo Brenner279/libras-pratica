@@ -241,6 +241,8 @@ function buildSignalFrame(handLandmarks, handedness, poseLandmarks) {
     if (!rightHand) rightHand = unassigned.shift() || null;
   }
 
+  if (!leftHand && !rightHand) return null;
+
   [leftHand, rightHand].forEach(hand => {
     if (!hand || hand.length < 21) {
       for (let i = 0; i < 63; i++) values.push(0);
@@ -459,9 +461,9 @@ function exportDictionary() {
 
 function validateImportedSignal(signal) {
   if (!signal || typeof signal.label !== "string" || !Array.isArray(signal.samples)) return false;
-  if (!signal.label.trim() || signal.samples.length > SAMPLE_LIMIT) return false;
+  if (!normalizeLabel(signal.label) || signal.samples.length < 1 || signal.samples.length > SAMPLE_LIMIT) return false;
   return signal.samples.every(sample =>
-    sample && Array.isArray(sample.frames) &&
+    sample && Number.isFinite(Number(sample.fps)) && Array.isArray(sample.frames) &&
     sample.frames.length >= MIN_FRAMES && sample.frames.length <= FRAME_LIMIT &&
     sample.frames.every(frame => Array.isArray(frame) && frame.length === FEATURE_SIZE &&
       frame.every(value => typeof value === "number" && Number.isFinite(value)))
@@ -478,10 +480,12 @@ async function importDictionary(file) {
     }
     const valid = payload.signals.filter(validateImportedSignal);
     if (!valid.length) throw new Error("Nenhum sinal válido foi encontrado no arquivo.");
+    const mergedByLabel = new Map(dictionary.map(item => [item.label, item]));
 
     for (const imported of valid) {
       const label = normalizeLabel(imported.label);
-      const existing = dictionary.find(item => item.label === label);
+      const existing = mergedByLabel.get(label);
+      if (!existing && mergedByLabel.size >= 100) continue;
       const merged = existing || {
         id: createId(),
         label: label,
@@ -500,6 +504,7 @@ async function importDictionary(file) {
       });
       merged.updatedAt = new Date().toISOString();
       await saveSignal(merged);
+      mergedByLabel.set(label, merged);
     }
     await refreshDictionary();
     setMessage(valid.length + " sinal(is) importado(s). Foram mantidas no máximo cinco amostras por palavra.", "success");
@@ -584,7 +589,7 @@ export function setSignTranslatorCameraReady(ready) {
 export function setSignTranslatorPoseState(state, message) {
   if (state === "ready") {
     poseReady = true;
-    ui.poseState.textContent = "Corpo detectado pelo modelo";
+    ui.poseState.textContent = "Modelo corporal pronto";
     setMessage("Rastreamento corporal pronto. Cadastre três a cinco gravações do mesmo sinal.", "success");
   } else if (state === "loading") {
     poseReady = false;
@@ -606,7 +611,11 @@ export function feedSignTranslatorFrame(data) {
   lastFrameAt = now;
 
   const frame = buildSignalFrame(data.handLandmarks, data.handedness, data.poseLandmarks);
-  if (!frame) return;
+  if (!frame) {
+    if (sampleCapture || signalCapture) ui.poseState.textContent = "Mostre ombros e ao menos uma mão";
+    return;
+  }
+  ui.poseState.textContent = "Ombros e mãos localizados";
 
   if (sampleCapture && now - sampleCapture.lastAt >= 33) {
     if (sampleCapture.frames.length < FRAME_LIMIT) sampleCapture.frames.push(frame);
