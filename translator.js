@@ -251,7 +251,7 @@ function buildSignalFrame(handLandmarks, handedness, poseLandmarks) {
       values.push(
         (point.x - center.x) / shoulderWidth,
         (point.y - center.y) / shoulderWidth,
-        ((point.z || 0) - center.z) / shoulderWidth
+        (point.z || 0) / shoulderWidth
       );
     });
     values.push(1);
@@ -529,7 +529,6 @@ export function initSignTranslator() {
       signalCapture = null;
       ui.hold.classList.remove("is-recording");
       ui.hold.textContent = "Segurar para sinalizar";
-      poseReady = false;
       setMessage("Modo tradutor desativado. O modo de prática do alfabeto continua disponível.", "info");
     } else {
       setMessage("Preparando o rastreamento corporal. Aguarde a confirmação antes de gravar sinais.", "info");
@@ -603,21 +602,21 @@ export function setSignTranslatorPoseState(state, message) {
 export function feedSignTranslatorFrame(data) {
   if (!enabled || !poseReady) return;
   const now = Number(data.timestamp) || performance.now();
-  if (now - lastFrameAt < 30) return;
+  if (now - lastFrameAt < 33) return;
   lastFrameAt = now;
 
   const frame = buildSignalFrame(data.handLandmarks, data.handedness, data.poseLandmarks);
   if (!frame) return;
 
-  if (sampleCapture && now - sampleCapture.lastAt >= 30) {
-    sampleCapture.frames.push(frame);
+  if (sampleCapture && now - sampleCapture.lastAt >= 33) {
+    if (sampleCapture.frames.length < FRAME_LIMIT) sampleCapture.frames.push(frame);
     sampleCapture.lastAt = now;
     const progress = Math.min(100, ((now - sampleCapture.startedAt) / SAMPLE_DURATION_MS) * 100);
     ui.captureProgress.style.width = progress + "%";
     if (progress >= 100) finishSampleRecording();
   }
 
-  if (signalCapture && now - signalCapture.lastAt >= 30) {
+  if (signalCapture && now - signalCapture.lastAt >= 33) {
     signalCapture.frames.push(frame);
     signalCapture.lastAt = now;
     if (signalCapture.frames.length > FRAME_LIMIT) signalCapture.frames.shift();
